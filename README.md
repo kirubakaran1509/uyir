@@ -1,21 +1,12 @@
 # Uyir — Medical RAG Chatbot
 
-A retrieval-augmented medical question-answering chatbot. User questions are embedded,
-matched against a FAISS index built from three medical datasets, filtered for relevance
-and safety, then answered by a locally-hosted LLM grounded in the retrieved passages.
+A retrieval-augmented medical question-answering chatbot. User questions are embedded, matched against a FAISS index built from three medical datasets, filtered for relevance and safety, then answered by a locally-hosted LLM grounded in the retrieved passages.
 
 ## Project Background
 
-Uyir ("life" in Tamil) is an independent project built to explore retrieval-augmented
-generation for a domain — medicine — where hallucination has real consequences. Rather
-than letting an LLM answer from parametric memory, every response is grounded in
-passages retrieved from a curated corpus of medical Q&A data, and queries that don't
-match anything in the corpus closely enough are refused rather than guessed at.
+Uyir ("life" in Tamil) is an independent project built to explore retrieval-augmented generation for a domain — medicine — where hallucination has real consequences. Rather than letting an LLM answer from parametric memory, every response is grounded in passages retrieved from a curated corpus of medical Q&A data, and queries that don't match anything in the corpus closely enough are refused rather than guessed at.
 
-The system handles common real-world input problems directly: misspelled medical terms
-(via a corpus-aware spell corrector), duplicate chunks across overlapping datasets
-(via dedup), and unsafe or off-topic queries (via a dedicated safety layer) — rather
-than relying on the LLM alone to catch them.
+The system handles common real-world input problems directly: misspelled medical terms (via a corpus-aware spell corrector), duplicate chunks across overlapping datasets (via dedup), and unsafe or off-topic queries (via a dedicated safety layer) — rather than relying on the LLM alone to catch them.
 
 ## Port / Links
 
@@ -29,6 +20,20 @@ than relying on the LLM alone to catch them.
 
 ## Dataset
 
+### Processed chunk data (ready to use)
+
+These are the cleaned, chunked, deduplicated chunks actually used to build the FAISS index for this project (~123,000 chunks total).
+
+| File | Purpose | Link |
+|---|---|---|
+| `backend/data/chunks/` | Cleaned, chunked, deduplicated text ready for embedding | _add your repo link here once pushed_ |
+| `backend/embeddings/faiss_index/index.faiss` | Prebuilt FAISS index (~123K vectors) | [repo link](https://github.com/kirubakaran1509/uyir/blob/main/backend/embeddings/faiss_index/index.faiss) |
+| `backend/embeddings/faiss_index/metadata.pkl` | Chunk-to-source metadata for the index above | _add your repo link here once pushed_ |
+
+> Note: your `Project Structure` below marks `data/chunks/` as gitignored — if you want the first row above to actually link somewhere, either stop ignoring that folder and push it (with Git LFS if large), or delete that row and say the chunks are regenerated locally via `preprocess_data.py` instead.
+
+### Raw source datasets
+
 | | |
 |---|---|
 | **Sources** | 3 Hugging Face datasets, combined |
@@ -36,11 +41,16 @@ than relying on the LLM alone to catch them.
 | **Core domains** | General disease knowledge, symptoms, treatments, patient Q&A (MedQuAD, BioASQ) |
 | **Scale** | ~123,000 chunks after cleaning, dedup, and chunking |
 
-| Dataset | Contents | Link |
-|---|---|---|
-| Healthcare Disease Knowledge | Structured disease → symptom records | _add HF dataset link_ |
-| Medical RAG Corpus | MedQuAD + BioASQ + Kaggle medical Q&A, pre-embedded | _add HF dataset link_ |
-| Medical Intelligence 40K | 40K general medical Q&A pairs | _add HF dataset link_ |
+| # | Dataset | Contents | License | Size | Direct link |
+|---|---|---|---|---|---|
+| 1 | Healthcare Disease Knowledge | Structured disease → symptom, cause, risk-factor, prevention, diagnosis, treatment and lifestyle records | CC BY 4.0 | 687 records · 4.63 MB | [huggingface.co/datasets/harmesh95/healthcare-disease-knowledge](https://huggingface.co/datasets/harmesh95/healthcare-disease-knowledge) |
+| 2 | Medical RAG Corpus | Combined MedMCQA + MedQuAD + BioASQ Task B + supplementary Kaggle Q&A, with precomputed dense embeddings and BM25 tokenized data | MIT | 216,102 records · 1.13 GB | **Unverified** — could not independently confirm the exact Hugging Face page. Replace with the real URL if you have it bookmarked. |
+| 3 | Medical Intelligence 40K | Disease descriptions, symptoms, causes, treatment info, medical Q&A pairs, patient-doctor dialogues | Apache 2.0 | 40,443 rows | [huggingface.co/datasets/huzaifa525/Medical_Intelligence_Dataset_40k_Rows_of_Disease_Info_Treatments_and_Medical_QA](https://huggingface.co/datasets/huzaifa525/Medical_Intelligence_Dataset_40k_Rows_of_Disease_Info_Treatments_and_Medical_QA) |
+
+**Important notes:**
+- These are community-hosted datasets, not original clinical research datasets. Check each dataset's license before redistribution.
+- Dataset 2's precomputed embeddings (if used) come from MedCPT and are not interchangeable with the MiniLM embeddings used elsewhere in this project — Uyir re-embeds with its own `all-MiniLM-L6-v2` model rather than relying on them.
+- The chatbot is for educational medical information only — not diagnosis or prescribing.
 
 **Model features included:**
 - `sentence-transformers` (MiniLM) for query/document embedding, normalized for cosine similarity
@@ -52,17 +62,12 @@ than relying on the LLM alone to catch them.
 - Ollama + Qwen 2.5 (3B) for grounded, local LLM generation
 - JWT-based auth; MySQL for user accounts and chat history
 
-## Sample Video
-
-_Add a short screen recording (GIF or linked video) of a conversation here, e.g.:_
-`docs/demo.gif`
-
 ## Installation & Setup
 
 ### 1. Clone the repo
 ```powershell
-git clone <your-repo-url>
-cd rag
+git clone https://github.com/kirubakaran1509/uyir.git
+cd uyir
 ```
 
 ### 2. Install dependencies
@@ -144,7 +149,8 @@ Example response shape:
 
 ## Architecture / Workflow
 
-![Architecture diagram](docs/architecture.png)
+<!-- PASTE uyir_arch.jpeg HERE (th<img width="1600" height="900" alt="uyir_arch" src="https://github.com/user-attachments/assets/c01ef96b-c027-4d01-b50d-457bfdd65eff" />
+e architecture diagram) -->
 
 **Workflow stages:**
 1. **Auth** — user registers/logs in; JWT issued and stored client-side.
@@ -157,12 +163,6 @@ Example response shape:
 8. **Generation** — Ollama (Qwen 2.5 3B) generates an answer grounded only in the retrieved passages.
 9. **Response** — answer plus cited sources and scores returned to the frontend and rendered in the chat UI.
 
-## Screenshots
-
-_Add screenshots here, e.g.:_
-- `docs/screenshot-login.png`
-- `docs/screenshot-chat.png`
-- `docs/screenshot-sources-panel.png`
 
 ## Concepts & Sources
 
@@ -172,20 +172,19 @@ _Add screenshots here, e.g.:_
 
 ## Result Analysis
 
-Spell correction was the single largest lever on retrieval quality. Four representative
-queries, tested before and after enabling corpus-aware correction:
+### Spell correction impact
 
-![Results chart](docs/results_chart.png)
+<!-- PASTE uyir_res1(reposne time)<img width="550" height="140" alt="uyir_res1(reposne time)" src="https://github.com/user-attachments/assets/df38eb67-8260-4399-93cf-b058aa05cc5b" />
+.jpeg HERE -->
 
-Three of four queries moved from below the 0.65 relevance threshold to comfortably above
-it once corrected. The clean control query ("symptoms of asthma") was unaffected,
-confirming the corrector doesn't alter already-correct input.
+Spell correction was the single largest lever on retrieval quality. Four representative queries, tested before and after enabling corpus-aware correction. Three of four queries moved from below the 0.65 relevance threshold to comfortably above it once corrected. The clean control query ("symptoms of asthma") was unaffected, confirming the corrector doesn't alter already-correct input.
 
-## Query Response Time
+### Query response time
 
-Measured on the developer's own machine (local Ollama inference, no GPU acceleration
-assumed). "Cold" means the first call since server start; the spell-correction
-vocabulary is built once from all ~123K chunks and cached in memory afterward.
+<!-- PASTE uyir_res2(reposne time).jpeg HERE -<img width="652" height="213" alt="uyir_res2(hhtp request time)" src="https://github.com/user-attachments/assets/10bfc138-149c-41d8-a9a8-fa92aa04d3f0" />
+->
+
+Measured on the developer's own machine (local Ollama inference, no GPU acceleration assumed). "Cold" means the first call since server start; the spell-correction vocabulary is built once from all ~123K chunks and cached in memory afterward.
 
 **In-process stages** (spell correction, embedding, FAISS search — isolated, no LLM):
 
@@ -232,7 +231,7 @@ rag/
 │   │   ├── raw/              # source datasets (gitignored)
 │   │   └── chunks/           # cleaned chunks (gitignored)
 │   ├── embeddings/
-│   │   └── faiss_index/      # FAISS index + metadata (gitignored)
+│   │   └── faiss_index/      # FAISS index + metadata
 │   ├── tests/
 │   ├── Dockerfile
 │   ├── docker-compose.yml
