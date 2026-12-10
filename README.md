@@ -44,7 +44,7 @@ These are the cleaned, chunked, deduplicated chunks actually used to build the F
 | # | Dataset | Contents | License | Size | Direct link |
 |---|---|---|---|---|---|
 | 1 | Healthcare Disease Knowledge | Structured disease → symptom, cause, risk-factor, prevention, diagnosis, treatment and lifestyle records | CC BY 4.0 | 687 records · 4.63 MB | [huggingface.co/datasets/harmesh95/healthcare-disease-knowledge](https://huggingface.co/datasets/harmesh95/healthcare-disease-knowledge) |
-| 2 | Medical RAG Corpus | Combined MedMCQA + MedQuAD + BioASQ Task B + supplementary Kaggle Q&A, with precomputed dense embeddings and BM25 tokenized data | MIT | 216,102 records · 1.13 GB | **Unverified** — could not independently confirm the exact Hugging Face page. Replace with the real URL if you have it bookmarked. |
+| 2 | Medical RAG Corpus | Combined MedMCQA + MedQuAD + BioASQ Task B + supplementary Kaggle Q&A, with precomputed dense embeddings and BM25 tokenized data | MIT | 216,102 records · 1.13 GB | https://huggingface.co/datasets/Sagarika-Singh-99/medical-rag-corpus/resolve/main/dense_embeddings.pt?utm_source=chatgpt.com |
 | 3 | Medical Intelligence 40K | Disease descriptions, symptoms, causes, treatment info, medical Q&A pairs, patient-doctor dialogues | Apache 2.0 | 40,443 rows | [huggingface.co/datasets/huzaifa525/Medical_Intelligence_Dataset_40k_Rows_of_Disease_Info_Treatments_and_Medical_QA](https://huggingface.co/datasets/huzaifa525/Medical_Intelligence_Dataset_40k_Rows_of_Disease_Info_Treatments_and_Medical_QA) |
 
 **Important notes:**
