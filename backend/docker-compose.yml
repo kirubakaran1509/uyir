@@ -1,0 +1,28 @@
+﻿version: '3.9'
+
+services:
+  backend:
+    build: .
+    ports:
+      - '5000:5000'
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./embeddings:/app/embeddings
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: \
+      MYSQL_DATABASE: \
+    ports:
+      - '3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
