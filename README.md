@@ -224,27 +224,4 @@ start = time.time()
 # call retrieve(query) or hit the /api/chat/message endpoint
 print(time.time() - start)
 Project Structure
-rag/
-├── backend/
-│   ├── app/
-│   │   ├── routes/          # auth.py, chat.py
-│   │   ├── services/        # embedding, retrieval, llm, safety, spell correction
-│   │   ├── models/          # SQLAlchemy models
-│   │   └── utils/           # chunking, preprocessing, auth decorator
-│   ├── scripts/              # preprocess_data.py, build_index.py
-│   ├── data/
-│   │   ├── raw/              # source datasets (gitignored)
-│   │   └── chunks/           # cleaned chunks (gitignored)
-│   ├── embeddings/
-│   │   └── faiss_index/      # FAISS index + metadata
-│   ├── tests/
-│   ├── Dockerfile
-│   ├── docker-compose.yml
-│   └── requirements.txt
-└── uyir-frontend/
-    ├── src/
-    │   ├── pages/             # Login, Register
-    │   ├── components/        # ChatThread, MessageInput, Sidebar, SourcesPanel
-    │   ├── context/           # AuthContext
-    │   └── api/                # client.js
-    └── package.json
+<img width="741" height="721" alt="struct" src="https://github.com/user-attachments/assets/e029ba73-d01d-4a74-bdbe-e0044c5312b6" />
