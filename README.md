@@ -26,9 +26,9 @@ These are the cleaned, chunked, deduplicated chunks actually used to build the F
 
 | File | Purpose | Link |
 |---|---|---|
-| `backend/data/chunks/` | Cleaned, chunked, deduplicated text ready for embedding | _add your repo link here once pushed_ |
+| `backend/data/chunks/` | Cleaned, chunked, deduplicated text ready for embedding |https://github.com/kirubakaran1509/uyir |
 | `backend/embeddings/faiss_index/index.faiss` | Prebuilt FAISS index (~123K vectors) | [repo link](https://github.com/kirubakaran1509/uyir/blob/main/backend/embeddings/faiss_index/index.faiss) |
-| `backend/embeddings/faiss_index/metadata.pkl` | Chunk-to-source metadata for the index above | _add your repo link here once pushed_ |
+| `backend/embeddings/faiss_index/metadata.pkl` | Chunk-to-source metadata for the index above | https://github.com/kirubakaran1509/uyir |
 
 > Note: your `Project Structure` below marks `data/chunks/` as gitignored — if you want the first row above to actually link somewhere, either stop ignoring that folder and push it (with Git LFS if large), or delete that row and say the chunks are regenerated locally via `preprocess_data.py` instead.
 
