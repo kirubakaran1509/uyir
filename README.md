@@ -159,8 +159,7 @@ Example response shape:
 
 ## Architecture / Workflow
 
-<!-- PASTE uyir_arch.jpeg HERE (th<img width="1600" height="900" alt="uyir_arch" src="https://github.com/user-attachments/assets/c01ef96b-c027-4d01-b50d-457bfdd65eff" />
-e architecture diagram) -->
+<!-- PASTE uyir_arch.jpeg HERE <img width="1600" height="900" alt="uyir_arch-1" src="https://github.com/user-attachments/assets/16c42049-1cdc-48a2-aa3b-837e4ee257bc" />
 
 **Workflow stages:**
 1. **Auth** — user registers/logs in; JWT issued and stored client-side.
