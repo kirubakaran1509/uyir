@@ -2,7 +2,17 @@
 
 A retrieval-augmented medical question-answering chatbot. User questions are embedded, matched against a FAISS index built from three medical datasets, filtered for relevance and safety, then answered by a locally-hosted LLM grounded in the retrieved passages.
 
+##Demo
+
+
+https://github.com/user-attachments/assets/68541f1a-03df-4a70-b014-f8c9c3c54a16
+
+
+
+
+
 ## Project Background
+
 
 Uyir ("life" in Tamil) is an independent project built to explore retrieval-augmented generation for a domain — medicine — where hallucination has real consequences. Rather than letting an LLM answer from parametric memory, every response is grounded in passages retrieved from a curated corpus of medical Q&A data, and queries that don't match anything in the corpus closely enough are refused rather than guessed at.
 
