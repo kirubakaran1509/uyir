@@ -156,38 +156,41 @@ Example response shape:
   ]
 }
 ```
-
-## Architecture / Workflow
-
-<!-- PASTE uyir_arch.jpeg HERE <img width="1600" height="900" alt="uyir_arch-1" src="https://github.com/user-attachments/assets/16c42049-1cdc-48a2-aa3b-837e4ee257bc" />
-
-**Workflow stages:**
-1. **Auth** — user registers/logs in; JWT issued and stored client-side.
-2. **Query intake** — message hits `/api/chat/message`.
-3. **Safety check** — regex-based filter blocks unsafe query patterns before any retrieval happens.
-4. **Spell correction** — query tokens are corrected against a vocabulary built from the corpus itself (so real medical terms are never "fixed" into something else).
-5. **Embedding** — corrected query is embedded with the same MiniLM model used to build the index.
-6. **Retrieval** — FAISS returns the nearest chunks by cosine similarity; duplicate chunks across datasets are removed.
-7. **Relevance gate** — if the top similarity is below 0.65, the system refuses rather than guesses.
-8. **Generation** — Ollama (Qwen 2.5 3B) generates an answer grounded only in the retrieved passages.
-9. **Response** — answer plus cited sources and scores returned to the frontend and rendered in the chat UI.
+Architecture / Workflow
+<!-- PASTE uyir_arch.jpeg HERE (the architecture diagram) --><img width="1600" height="900" alt="uyir_arch-1" src="https://github.com/user-attachments/assets/55d55647-da8b-43eb-9c0f-c3ad9550f586" />
 
 
-## Concepts & Sources
+Workflow stages:
 
-- **Retrieval-Augmented Generation (RAG):** grounding LLM output in retrieved documents rather than parametric memory, to reduce hallucination.
-- **Cosine similarity over normalized embeddings:** used as the relevance signal for both ranking and the accept/refuse threshold.
-- **SymSpell:** edit-distance spelling correction, chosen for speed over a full dictionary lookup, and built from the project's own corpus rather than general English to avoid "correcting" valid medical terms.
+Auth — user registers/logs in; JWT issued and stored client-side.
+Query intake — message hits /api/chat/message.
+Safety check — regex-based filter blocks unsafe query patterns before any retrieval happens.
+Spell correction — query tokens are corrected against a vocabulary built from the corpus itself (so real medical terms are never "fixed" into something else).
+Embedding — corrected query is embedded with the same MiniLM model used to build the index.
+Retrieval — FAISS returns the nearest chunks by cosine similarity; duplicate chunks across datasets are removed.
+Relevance gate — if the top similarity is below 0.65, the system refuses rather than guesses.
+Generation — Ollama (Qwen 2.5 3B) generates an answer grounded only in the retrieved passages.
+Response — answer plus cited sources and scores returned to the frontend and rendered in the chat UI.
+Screenshots
 
+Add screenshots here, e.g.:
+
+docs/screenshot-login.png
+docs/screenshot-chat.png
+docs/screenshot-sources-panel.png
+Concepts & Sources
+Retrieval-Augmented Generation (RAG): grounding LLM output in retrieved documents rather than parametric memory, to reduce hallucination.
+Cosine similarity over normalized embeddings: used as the relevance signal for both ranking and the accept/refuse threshold.
+SymSpell: edit-distance spelling correction, chosen for speed over a full dictionary lookup, and built from the project's own corpus rather than general English to avoid "correcting" valid medical terms.
 Result Analysis
 Spell correction impact
-<!-- PASTE uyir_res1(reposne time).jpeg HERE --><img width="550" height="140" alt="uyir_res1(reposne time)-1" src="https://github.com/user-attachments/assets/9f694e94-a344-4b19-a1d9-231ee5655ee8" />
+<!-- PASTE uyir_res1(reposne time).jpeg HERE --><img width="550" height="140" alt="uyir_res1(reposne time)-1" src="https://github.com/user-attachments/assets/0f6e7baa-de72-4b41-9e50-a0d6bdeb45db" />
 
 
 Spell correction was the single largest lever on retrieval quality. Four representative queries, tested before and after enabling corpus-aware correction. Three of four queries moved from below the 0.65 relevance threshold to comfortably above it once corrected. The clean control query ("symptoms of asthma") was unaffected, confirming the corrector doesn't alter already-correct input.
 
 Query response time
-<!-- PASTE uyir_res2(reposne time).jpeg HERE --><img width="652" height="213" alt="uyir_res2(hhtp request time)-1" src="https://github.com/user-attachments/assets/783abc42-4890-4815-b291-091572e40455" />
+<!-- PASTE uyir_res2(reposne time).jpeg HERE --><img width="652" height="213" alt="uyir_res2(hhtp request time)-1" src="https://github.com/user-attachments/assets/09b66b7c-429c-4f9f-b2cf-09e3a8f8d0b3" />
 
 
 Measured on the developer's own machine (local Ollama inference, no GPU acceleration assumed). "Cold" means the first call since server start; the spell-correction vocabulary is built once from all ~123K chunks and cached in memory afterward.
