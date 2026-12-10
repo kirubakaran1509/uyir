@@ -180,55 +180,48 @@ e architecture diagram) -->
 - **Cosine similarity over normalized embeddings:** used as the relevance signal for both ranking and the accept/refuse threshold.
 - **SymSpell:** edit-distance spelling correction, chosen for speed over a full dictionary lookup, and built from the project's own corpus rather than general English to avoid "correcting" valid medical terms.
 
-## Result Analysis
+Result Analysis
+Spell correction impact
+<!-- PASTE uyir_res1(reposne time).jpeg HERE --><img width="550" height="140" alt="uyir_res1(reposne time)-1" src="https://github.com/user-attachments/assets/9f694e94-a344-4b19-a1d9-231ee5655ee8" />
 
-### Spell correction impact
-
-<!-- PASTE uyir_res1(reposne time)<img width="550" height="140" alt="uyir_res1(reposne time)" src="https://github.com/user-attachments/assets/df38eb67-8260-4399-93cf-b058aa05cc5b" />
-.jpeg HERE -->
 
 Spell correction was the single largest lever on retrieval quality. Four representative queries, tested before and after enabling corpus-aware correction. Three of four queries moved from below the 0.65 relevance threshold to comfortably above it once corrected. The clean control query ("symptoms of asthma") was unaffected, confirming the corrector doesn't alter already-correct input.
 
-### Query response time
+Query response time
+<!-- PASTE uyir_res2(reposne time).jpeg HERE --><img width="652" height="213" alt="uyir_res2(hhtp request time)-1" src="https://github.com/user-attachments/assets/783abc42-4890-4815-b291-091572e40455" />
 
-<!-- PASTE uyir_res2(reposne time).jpeg HERE -<img width="652" height="213" alt="uyir_res2(hhtp request time)" src="https://github.com/user-attachments/assets/10bfc138-149c-41d8-a9a8-fa92aa04d3f0" />
-->
 
 Measured on the developer's own machine (local Ollama inference, no GPU acceleration assumed). "Cold" means the first call since server start; the spell-correction vocabulary is built once from all ~123K chunks and cached in memory afterward.
 
-**In-process stages** (spell correction, embedding, FAISS search — isolated, no LLM):
+In-process stages (spell correction, embedding, FAISS search — isolated, no LLM):
 
-| Stage | Time |
-|---|---|
-| Spell correction (cold — builds vocabulary from corpus) | 11,038.6 ms |
-| Spell correction only (warm) | 4.0 ms |
-| Embedding + FAISS search only | 26.9 ms |
-| Full `retrieve()` — correction + search + dedupe (warm) | 30.7 ms |
+Stage	Time
+Spell correction (cold — builds vocabulary from corpus)	11,038.6 ms
+Spell correction only (warm)	4.0 ms
+Embedding + FAISS search only	26.9 ms
+Full retrieve() — correction + search + dedupe (warm)	30.7 ms
 
-**End-to-end** (full HTTP round trip through Flask, including Ollama/Qwen 2.5 3B generation):
+End-to-end (full HTTP round trip through Flask, including Ollama/Qwen 2.5 3B generation):
 
-| Request | Time |
-|---|---|
-| Cold (first request after server start) | 10.33 s |
-| Warm (clean query) | 4.48 s |
-| Warm (query with a typo) | 3.70 s |
+Request	Time
+Cold (first request after server start)	10.33 s
+Warm (clean query)	4.48 s
+Warm (query with a typo)	3.70 s
 
-**Takeaways:**
-- Retrieval itself (embedding + FAISS + correction) is fast — low tens of milliseconds once warm. It is not the bottleneck.
-- The LLM generation step (local Qwen 2.5 3B via Ollama) dominates end-to-end time, accounting for roughly 3.5–4.5 seconds of the ~4 second warm-request total.
-- The first request after a server restart is noticeably slower (~10 s vs ~4 s) because the spell-correction vocabulary is built from the full corpus on first use. This could be moved to server startup (eager-load instead of lazy-load) if the cold-start delay matters for deployment.
+Takeaways:
+
+Retrieval itself (embedding + FAISS + correction) is fast — low tens of milliseconds once warm. It is not the bottleneck.
+The LLM generation step (local Qwen 2.5 3B via Ollama) dominates end-to-end time, accounting for roughly 3.5–4.5 seconds of the ~4 second warm-request total.
+The first request after a server restart is noticeably slower (~10 s vs ~4 s) because the spell-correction vocabulary is built from the full corpus on first use. This could be moved to server startup (eager-load instead of lazy-load) if the cold-start delay matters for deployment.
 
 Reproduce with:
-```python
+
+python
 import time
 start = time.time()
 # call retrieve(query) or hit the /api/chat/message endpoint
 print(time.time() - start)
-```
-
-## Project Structure
-
-```
+Project Structure
 rag/
 ├── backend/
 │   ├── app/
@@ -253,4 +246,3 @@ rag/
     │   ├── context/           # AuthContext
     │   └── api/                # client.js
     └── package.json
-```
