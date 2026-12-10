@@ -221,7 +221,6 @@ Reproduce with:
 python
 import time
 start = time.time()
-# call retrieve(query) or hit the /api/chat/message endpoint
-print(time.time() - start)
+
 #Project Structure
 <img width="741" height="721" alt="struct" src="https://github.com/user-attachments/assets/e029ba73-d01d-4a74-bdbe-e0044c5312b6" />
