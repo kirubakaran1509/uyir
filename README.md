@@ -15,8 +15,8 @@ The system handles common real-world input problems directly: misspelled medical
 | Frontend (dev) | `http://localhost:5173` |
 | Backend API (dev) | `http://localhost:5000` |
 | Ollama | `http://localhost:11434` |
-| Deployed frontend | _add your Vercel URL here_ |
-| Deployed backend | _add your hosting URL here_ |
+| Deployed frontend | https://github.com/kirubakaran1509/uyir|
+| Deployed backend | https://github.com/kirubakaran1509/uyir |
 
 ## Dataset
 
