@@ -1,4 +1,4 @@
-﻿from flask import Flask
+from flask import Flask
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from app.config import Config
@@ -19,6 +19,10 @@ def create_app(test_config=None):
     from app.routes.auth import auth_bp
     app.register_blueprint(chat_bp, url_prefix="/api/chat")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
+
+    @app.route("/")
+    def health():
+        return {"status": "ok"}
 
     with app.app_context():
         db.create_all()
